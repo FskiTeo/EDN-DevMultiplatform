@@ -1,0 +1,121 @@
+package fr.m2.pokequiz.ui.leaderboard
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import fr.m2.pokequiz.resources.Res
+import fr.m2.pokequiz.resources.leaderboard_empty
+import fr.m2.pokequiz.resources.leaderboard_points
+import fr.m2.pokequiz.resources.leaderboard_pseudo
+import fr.m2.pokequiz.resources.leaderboard_rank
+import fr.m2.pokequiz.resources.leaderboard_time
+import fr.m2.pokequiz.resources.points
+import fr.m2.pokequiz.ui.formatDuration
+import fr.m2.pokequizz.domain.Score
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+private val RankWidth = 48.dp
+private val PointsWidth = 88.dp
+private val TimeWidth = 56.dp
+
+@Composable
+fun LeaderboardScreen(
+    scores: List<Score>,
+    highlightId: Long?,
+    modifier: Modifier = Modifier,
+) {
+    if (scores.isEmpty()) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(Res.string.leaderboard_empty), style = MaterialTheme.typography.bodyLarge)
+        }
+        return
+    }
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item { HeaderRow() }
+        itemsIndexed(scores, key = { _, score -> score.id }) { index, score ->
+            ScoreRow(rank = index + 1, score = score, highlighted = score.id == highlightId)
+        }
+    }
+}
+
+@Composable
+private fun HeaderRow() {
+    val style = MaterialTheme.typography.labelLarge
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Text(stringResource(Res.string.leaderboard_rank), Modifier.width(RankWidth), style = style, color = color)
+        Text(stringResource(Res.string.leaderboard_pseudo), Modifier.weight(1f), style = style, color = color)
+        Text(
+            stringResource(Res.string.leaderboard_points), Modifier.width(PointsWidth),
+            style = style, color = color, textAlign = TextAlign.End,
+        )
+        Spacer(Modifier.width(16.dp))
+        Text(
+            stringResource(Res.string.leaderboard_time), Modifier.width(TimeWidth),
+            style = style, color = color, textAlign = TextAlign.End,
+        )
+    }
+}
+
+@Composable
+private fun ScoreRow(rank: Int, score: Score, highlighted: Boolean) {
+    val container = if (highlighted) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    Surface(
+        color = container,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("#$rank", Modifier.width(RankWidth), fontWeight = FontWeight.Bold)
+            Text(
+                text = score.pseudo,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+            )
+            Text(
+                text = pluralStringResource(Res.plurals.points, score.points, score.points),
+                modifier = Modifier.width(PointsWidth),
+                textAlign = TextAlign.End,
+            )
+            Spacer(Modifier.width(16.dp))
+            Text(
+                text = formatDuration(score.totalTime),
+                modifier = Modifier.width(TimeWidth),
+                textAlign = TextAlign.End,
+            )
+        }
+    }
+}
