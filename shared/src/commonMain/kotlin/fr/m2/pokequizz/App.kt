@@ -19,20 +19,16 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import fr.m2.pokequiz.data.FakePokemonRepository
-import fr.m2.pokequiz.data.InMemoryScoreRepository
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.abandon_confirm
 import fr.m2.pokequiz.resources.abandon_dismiss
@@ -57,11 +53,10 @@ import fr.m2.pokequiz.ui.pokedex.PokemonDetailViewModel
 import fr.m2.pokequiz.ui.quiz.QuizScreen
 import fr.m2.pokequiz.ui.quiz.QuizViewModel
 import fr.m2.pokequiz.ui.theme.PokeQuizTheme
-import fr.m2.pokequizz.domain.ScoreRepository
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val scoreRepository: ScoreRepository = InMemoryScoreRepository()
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private val Route.title: StringResource
     get() = when (this) {
@@ -75,7 +70,6 @@ private val Route.title: StringResource
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun App() {
-    val pokemonRepository = remember { FakePokemonRepository() }
     PokeQuizTheme {
         val backStack = rememberNavBackStack(navConfig, Route.Home)
         var silhouette by rememberSaveable { mutableStateOf(false) }
@@ -129,18 +123,18 @@ fun App() {
                             detailPlaceholder = { DetailPlaceholder() },
                         ),
                     ) {
-                        val vm = viewModel { PokedexViewModel(pokemonRepository) }
+                        val vm = koinViewModel<PokedexViewModel>()
                         PokedexRoute(vm, onClick = { id ->
                             if (backStack.lastOrNull() is Route.PokemonDetail) backStack.removeLastOrNull()
                             backStack.add(Route.PokemonDetail(id))
                         })
                     }
                     entry<Route.PokemonDetail>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
-                        val vm = viewModel { PokemonDetailViewModel(key.id, pokemonRepository) }
+                        val vm = koinViewModel<PokemonDetailViewModel> { parametersOf(key.id) }
                         PokemonDetailRoute(vm, onBack = { backStack.removeLastOrNull() })
                     }
                     entry<Route.Quiz> {
-                        val vm = viewModel { QuizViewModel(pokemonRepository, scoreRepository) }
+                        val vm = koinViewModel<QuizViewModel>()
                         QuizScreen(
                             viewModel = vm,
                             onFinished = { scoreId ->
@@ -151,7 +145,7 @@ fun App() {
                         )
                     }
                     entry<Route.Leaderboard> { key ->
-                        val vm = viewModel { LeaderboardViewModel(scoreRepository, key.highlightScoreId) }
+                        val vm = koinViewModel<LeaderboardViewModel> { parametersOf(key.highlightScoreId) }
                         LeaderboardRoute(vm, onBack = { backStack.removeLastOrNull() })
                     }
                 },
