@@ -57,6 +57,16 @@ class QuizViewModelTest {
     }
 
     @Test
+    fun exposesTheImageUrlsOfTheGame() = runTest(dispatcher) {
+        val vm = startedViewModel()
+
+        val urls = vm.imageUrls.value
+        assertEquals(QUESTIONS_PER_GAME, urls.toSet().size)
+        assertEquals(vm.question().pokemon.imageUrl, urls.first())
+        vm.onSubmit()
+    }
+
+    @Test
     fun inputAndHintUpdateTheQuestion() = runTest(dispatcher) {
         val vm = startedViewModel()
 

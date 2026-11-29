@@ -1,0 +1,25 @@
+package fr.m2.pokequiz.di
+
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.module
+import org.koin.test.verify.verify
+import kotlin.test.Test
+import kotlin.time.TimeSource
+
+class KoinModulesTest {
+    @OptIn(KoinExperimentalAPI::class)
+    @Test
+    fun modulesAreComplete() {
+        module { includes(dataModule(enableLogging = false), viewModelModule) }.verify(
+            extraTypes = listOf(
+                HttpClientEngine::class,
+                HttpClientConfig::class,
+                TimeSource::class,
+                Int::class,
+                Long::class,
+            ),
+        )
+    }
+}
