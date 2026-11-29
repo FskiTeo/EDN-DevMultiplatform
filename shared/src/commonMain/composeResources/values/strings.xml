@@ -9,6 +9,12 @@
     <string name="back">&lt;</string>
     <string name="loading">Chargement…</string>
     <string name="retry">Réessayer</string>
+    <string name="home_question_count">%1$d questions</string>
+    <string name="leaderboard_streak">Série de %1$d</string>
+    <string name="leaderboard_clear">Vider</string>
+    <string name="leaderboard_clear_title">Vider le classement ?</string>
+    <string name="leaderboard_clear_text">Tous les scores enregistrés sur cet appareil seront supprimés définitivement.</string>
+    <string name="cancel">Annuler</string>
     <string name="error_loading">Impossible de charger les données.</string>
     <string name="error_save">Échec de l’enregistrement du score.</string>
     <string name="error_network">Connexion impossible. Vérifiez votre réseau.</string>

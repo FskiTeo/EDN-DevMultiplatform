@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.m2.pokequizz.domain.Score
 import fr.m2.pokequizz.domain.ScoreRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class LeaderboardRow(val rank: Int, val score: Score, val highlighted: Boolean)
 
@@ -17,7 +19,7 @@ data class LeaderboardUiState(
 )
 
 class LeaderboardViewModel(
-    scores: ScoreRepository,
+    private val scores: ScoreRepository,
     private val highlightScoreId: Long?,
 ) : ViewModel() {
     val state: StateFlow<LeaderboardUiState> = scores.leaderboard()
@@ -34,4 +36,16 @@ class LeaderboardViewModel(
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LeaderboardUiState())
+
+    fun onClear() {
+        viewModelScope.launch {
+            try {
+                scores.clear()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return@launch
+            }
+        }
+    }
 }

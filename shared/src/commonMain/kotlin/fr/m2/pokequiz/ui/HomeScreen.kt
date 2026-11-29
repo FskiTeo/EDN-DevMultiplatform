@@ -16,6 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import fr.m2.pokequiz.resources.home_question_count
+import fr.m2.pokequizz.domain.QUESTIONS_PER_GAME
+import fr.m2.pokequizz.domain.UserPrefsRepository.Companion.QUESTION_COUNT_OPTIONS
+import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.foundation.layout.requiredSize
@@ -44,6 +48,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     silhouette: Boolean = false,
     onSilhouetteChange: (Boolean) -> Unit = {},
+    questionCount: Int = QUESTIONS_PER_GAME,
+    onQuestionCountChange: (Int) -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
@@ -61,6 +67,16 @@ fun HomeScreen(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QUESTION_COUNT_OPTIONS.forEach { count ->
+                FilterChip(
+                    selected = count == questionCount,
+                    onClick = { onQuestionCountChange(count) },
+                    label = { Text(stringResource(Res.string.home_question_count, count)) },
+                    modifier = Modifier.testTag("home_count_$count"),
+                )
+            }
+        }
         Button(onClick = onQuiz, modifier = Modifier.widthIn(min = 240.dp).testTag("home_quiz")) {
             Text(stringResource(Res.string.home_quiz))
         }

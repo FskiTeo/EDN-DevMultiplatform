@@ -5,6 +5,7 @@ import fr.m2.pokequizz.domain.Score
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -45,6 +46,18 @@ class LeaderboardViewModelTest {
         assertEquals(listOf(1, 2, 3), state.rows.map { it.rank })
         assertEquals(listOf("B", "C", "A"), state.rows.map { it.score.pseudo })
         assertEquals(listOf(true, false, false), state.rows.map { it.highlighted })
+    }
+
+    @Test
+    fun clearEmptiesTheRows() = runTest(dispatcher) {
+        val repo = InMemoryScoreRepository()
+        repo.save(score("A", 20))
+        val vm = LeaderboardViewModel(repo, null)
+        backgroundScope.launch { vm.state.collect {} }
+
+        vm.onClear()
+
+        assertEquals(emptyList(), vm.state.value.rows)
     }
 
     @Test

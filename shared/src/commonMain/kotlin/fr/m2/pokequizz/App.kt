@@ -47,6 +47,8 @@ import fr.m2.pokequiz.resources.leaderboard_title
 import fr.m2.pokequiz.resources.pokedex_title
 import fr.m2.pokequiz.resources.quiz_title
 import fr.m2.pokequiz.ui.HomeScreen
+import fr.m2.pokequiz.ui.HomeViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.m2.pokequiz.ui.leaderboard.LeaderboardRoute
 import fr.m2.pokequiz.ui.leaderboard.LeaderboardViewModel
 import fr.m2.pokequiz.ui.navigation.Route
@@ -116,12 +118,16 @@ fun App() {
                 ),
                 entryProvider = entryProvider {
                     entry<Route.Home> {
+                        val homeVm = koinViewModel<HomeViewModel>()
+                        val questionCount by homeVm.questionCount.collectAsStateWithLifecycle()
                         HomeScreen(
                             onPokedex = { backStack.add(Route.Pokedex) },
                             onQuiz = { backStack.add(Route.Quiz) },
                             onLeaderboard = { backStack.add(Route.Leaderboard()) },
                             silhouette = silhouette,
                             onSilhouetteChange = { silhouette = it },
+                            questionCount = questionCount,
+                            onQuestionCountChange = homeVm::onQuestionCountChange,
                         )
                     }
                     entry<Route.Pokedex>(
