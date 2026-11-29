@@ -1,5 +1,7 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -7,6 +9,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidxRoom)
 }
 
 compose.resources {
@@ -15,6 +19,20 @@ compose.resources {
     generateResClass = auto
 }
 kotlin {
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("nonWeb") {
+                withCompilations {
+                    it.platformType in setOf(
+                        KotlinPlatformType.jvm,
+                        KotlinPlatformType.androidJvm,
+                        KotlinPlatformType.native,
+                    )
+                }
+            }
+        }
+    }
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -58,6 +76,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.koin.android)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -98,6 +117,12 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.koin.test)
         }
+        getByName("nonWebMain").dependencies {
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.okio)
+        }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
         }
@@ -112,4 +137,12 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspJvm", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
