@@ -8,6 +8,9 @@
     <string name="home_silhouette">Expert mode: silhouette</string>
     <string name="back">Back</string>
     <string name="loading">Loading…</string>
+    <string name="retry">Retry</string>
+    <string name="error_loading">Unable to load data.</string>
+    <string name="error_save">Failed to save the score.</string>
     <string name="pokedex_title">Pokédex</string>
     <string name="detail_title">Pokémon details</string>
     <string name="quiz_title">Quiz</string>
