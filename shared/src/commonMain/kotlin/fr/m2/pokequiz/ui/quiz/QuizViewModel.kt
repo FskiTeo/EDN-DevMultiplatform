@@ -30,6 +30,9 @@ class QuizViewModel(
     val state: StateFlow<QuizUiState>
         field = MutableStateFlow<QuizUiState>(QuizUiState.Loading)
 
+    val imageUrls: StateFlow<List<String>>
+        field = MutableStateFlow<List<String>>(emptyList())
+
     private var engine: QuizEngine? = null
     private var hintUsed = false
     private var questionMark: TimeMark? = null
@@ -44,7 +47,9 @@ class QuizViewModel(
         state.value = QuizUiState.Loading
         viewModelScope.launch {
             try {
-                engine = QuizEngine(repo.randomPokemons())
+                val pokemons = repo.randomPokemons()
+                imageUrls.value = pokemons.map { it.imageUrl }
+                engine = QuizEngine(pokemons)
                 startQuestion()
             } catch (e: CancellationException) {
                 throw e

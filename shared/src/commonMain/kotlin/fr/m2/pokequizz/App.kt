@@ -29,6 +29,11 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.memory.MemoryCache
+import coil3.request.crossfade
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.abandon_confirm
 import fr.m2.pokequiz.resources.abandon_dismiss
@@ -70,6 +75,7 @@ private val Route.title: StringResource
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun App() {
+    setSingletonImageLoaderFactory { context -> newImageLoader(context) }
     PokeQuizTheme {
         val backStack = rememberNavBackStack(navConfig, Route.Home)
         var silhouette by rememberSaveable { mutableStateOf(false) }
@@ -179,3 +185,13 @@ private fun DetailPlaceholder() {
         Text(stringResource(Res.string.detail_placeholder), style = MaterialTheme.typography.titleMedium)
     }
 }
+
+private fun newImageLoader(context: PlatformContext): ImageLoader =
+    ImageLoader.Builder(context)
+        .crossfade(true)
+        .memoryCache {
+            MemoryCache.Builder()
+                .maxSizePercent(context, 0.25)
+                .build()
+        }
+        .build()
