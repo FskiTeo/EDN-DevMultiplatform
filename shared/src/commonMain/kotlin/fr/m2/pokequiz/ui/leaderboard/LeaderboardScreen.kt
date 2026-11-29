@@ -2,6 +2,7 @@ package fr.m2.pokequiz.ui.leaderboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,11 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -22,15 +27,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.m2.pokequiz.resources.Res
+import fr.m2.pokequiz.resources.back
 import fr.m2.pokequiz.resources.leaderboard_empty
 import fr.m2.pokequiz.resources.leaderboard_points
 import fr.m2.pokequiz.resources.leaderboard_pseudo
 import fr.m2.pokequiz.resources.leaderboard_rank
 import fr.m2.pokequiz.resources.leaderboard_time
 import fr.m2.pokequiz.resources.points
+import fr.m2.pokequiz.ui.CenteredLoader
 import fr.m2.pokequiz.ui.formatDuration
-import fr.m2.pokequizz.domain.Score
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,26 +46,51 @@ private val PointsWidth = 88.dp
 private val TimeWidth = 56.dp
 
 @Composable
+fun LeaderboardRoute(viewModel: LeaderboardViewModel, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.isLoading) CenteredLoader() else LeaderboardScreen(rows = state.rows, onBack = onBack)
+}
+
+@Composable
 fun LeaderboardScreen(
-    scores: List<Score>,
-    highlightId: Long?,
+    rows: List<LeaderboardRow>,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (scores.isEmpty()) {
+    if (rows.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(Res.string.leaderboard_empty), style = MaterialTheme.typography.bodyLarge)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(Res.string.leaderboard_empty), style = MaterialTheme.typography.bodyLarge)
+                BackButton(onBack)
+            }
         }
         return
     }
+    val listState = rememberLazyListState()
+    val highlightIndex = rows.indexOfFirst { it.highlighted }
+    LaunchedEffect(highlightIndex) {
+        if (highlightIndex >= 0) listState.animateScrollToItem(highlightIndex + 1)
+    }
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item { HeaderRow() }
-        itemsIndexed(scores, key = { _, score -> score.id }) { index, score ->
-            ScoreRow(rank = index + 1, score = score, highlighted = score.id == highlightId)
-        }
+        items(rows, key = { it.score.id }) { row -> ScoreRow(row) }
+        item { BackButton(onBack) }
+    }
+}
+
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    OutlinedButton(onClick = onBack) {
+        Text(stringResource(Res.string.back))
     }
 }
 
@@ -82,8 +114,9 @@ private fun HeaderRow() {
 }
 
 @Composable
-private fun ScoreRow(rank: Int, score: Score, highlighted: Boolean) {
-    val container = if (highlighted) {
+private fun ScoreRow(row: LeaderboardRow) {
+    val score = row.score
+    val container = if (row.highlighted) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.surfaceContainer
@@ -97,13 +130,13 @@ private fun ScoreRow(rank: Int, score: Score, highlighted: Boolean) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("#$rank", Modifier.width(RankWidth), fontWeight = FontWeight.Bold)
+            Text("#${row.rank}", Modifier.width(RankWidth), fontWeight = FontWeight.Bold)
             Text(
                 text = score.pseudo,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+                fontWeight = if (row.highlighted) FontWeight.Bold else FontWeight.Normal,
             )
             Text(
                 text = pluralStringResource(Res.plurals.points, score.points, score.points),

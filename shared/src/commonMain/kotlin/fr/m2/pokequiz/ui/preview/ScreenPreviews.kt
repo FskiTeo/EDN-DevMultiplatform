@@ -13,6 +13,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import fr.m2.pokequiz.data.FakePokemons
 import fr.m2.pokequiz.data.FakeScores
 import fr.m2.pokequiz.ui.HomeScreen
+import fr.m2.pokequiz.ui.leaderboard.LeaderboardRow
 import fr.m2.pokequiz.ui.leaderboard.LeaderboardScreen
 import fr.m2.pokequiz.ui.pokedex.PokedexScreen
 import fr.m2.pokequiz.ui.pokedex.PokemonDetailScreen
@@ -156,11 +157,16 @@ private fun EnterPseudoLightPreview() = EnterPseudoPreview(darkTheme = false, ps
 @Preview
 @Composable
 private fun EnterPseudoDarkPreview() =
-    EnterPseudoPreview(darkTheme = true, pseudo = "DresseurDeKanto", error = "12 caractères maximum")
+    EnterPseudoPreview(darkTheme = true, pseudo = "DresseurDeKantoXY", error = "16 caractères maximum")
 
 @Composable
 private fun LeaderboardPreview(darkTheme: Boolean, highlightId: Long?) = PreviewFrame(darkTheme) {
-    LeaderboardScreen(scores = FakeScores.initial, highlightId = highlightId)
+    LeaderboardScreen(
+        rows = FakeScores.initial.mapIndexed { index, score ->
+            LeaderboardRow(rank = index + 1, score = score, highlighted = score.id == highlightId)
+        },
+        onBack = {},
+    )
 }
 
 @Preview
@@ -174,5 +180,5 @@ private fun LeaderboardDarkPreview() = LeaderboardPreview(darkTheme = true, high
 @Preview
 @Composable
 private fun LeaderboardEmptyPreview() = PreviewFrame(darkTheme = false) {
-    LeaderboardScreen(scores = emptyList(), highlightId = null)
+    LeaderboardScreen(rows = emptyList(), onBack = {})
 }
