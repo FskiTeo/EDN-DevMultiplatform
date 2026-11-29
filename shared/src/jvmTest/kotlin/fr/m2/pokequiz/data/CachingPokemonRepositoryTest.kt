@@ -87,6 +87,25 @@ class CachingPokemonRepositoryTest {
     }
 
     @Test
+    fun randomPokemonsFallBackToTheCacheWhenOffline() = runBlocking {
+        repo.randomPokemons(5)
+        remote.offline = true
+        clock.now = clock.now.plus(31.days)
+
+        val offline = CachingPokemonRepository(
+            object : PokemonRepository by remote {
+                override suspend fun speciesCount(): Int = throw DataException.Network(IOException("offline"))
+            },
+            db.pokemonCacheDao(),
+            clock,
+        )
+
+        assertEquals(5, offline.randomPokemons(5).map { it.id }.toSet().size)
+        assertFailsWith<DataException.Network> { offline.randomPokemons(6) }
+        Unit
+    }
+
+    @Test
     fun randomPokemonsGoThroughTheCache() = runBlocking {
         val picked = repo.randomPokemons(5)
 

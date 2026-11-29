@@ -37,11 +37,18 @@ class CachingPokemonRepository(
         }
     }
 
-    override suspend fun randomPokemons(count: Int): List<Pokemon> {
-        val total = remote.speciesCount()
-        val ids = remote.page(0, total).map { it.id }.shuffled().take(count)
-        return coroutineScope {
-            ids.map { id -> async { pokemon(id) } }.awaitAll()
+    override suspend fun randomPokemons(count: Int): List<Pokemon> =
+        try {
+            val total = remote.speciesCount()
+            val ids = remote.page(0, total).map { it.id }.shuffled().take(count)
+            coroutineScope {
+                ids.map { id -> async { pokemon(id) } }.awaitAll()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val cached = dao.random(count)
+            if (cached.size < count) throw e
+            cached.map { it.toDomain() }
         }
-    }
 }

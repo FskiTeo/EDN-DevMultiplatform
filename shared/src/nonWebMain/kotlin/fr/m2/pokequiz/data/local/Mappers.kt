@@ -12,6 +12,7 @@ fun ScoreEntity.toDomain(): Score = Score(
     totalTime = totalTimeMs.milliseconds,
     hintsUsed = hintsUsed,
     playedAtEpochMs = playedAtEpochMs,
+    bestStreak = bestStreak,
 )
 
 fun Score.toEntity(): ScoreEntity = ScoreEntity(
@@ -21,6 +22,7 @@ fun Score.toEntity(): ScoreEntity = ScoreEntity(
     totalTimeMs = totalTime.inWholeMilliseconds,
     hintsUsed = hintsUsed,
     playedAtEpochMs = playedAtEpochMs,
+    bestStreak = bestStreak,
 )
 
 fun CachedPokemonEntity.toDomain(): Pokemon = Pokemon(

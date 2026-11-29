@@ -23,6 +23,10 @@ class InMemoryScoreRepository : ScoreRepository {
         id
     }
 
+    override suspend fun clear() {
+        mutex.withLock { scores.value = emptyList() }
+    }
+
     companion object {
         val RANKING: Comparator<Score> =
             compareByDescending<Score> { it.points }.thenBy { it.totalTime }

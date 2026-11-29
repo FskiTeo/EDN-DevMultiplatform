@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import fr.m2.pokequiz.ui.toUiError
 import fr.m2.pokequizz.domain.AnswerChecker
 import fr.m2.pokequizz.domain.PokemonRepository
+import fr.m2.pokequizz.domain.QUESTIONS_PER_GAME
+import fr.m2.pokequizz.domain.QuestionResult
 import fr.m2.pokequizz.domain.QuizEngine
 import fr.m2.pokequizz.domain.Score
 import fr.m2.pokequizz.domain.ScoreRepository
@@ -55,7 +57,7 @@ class QuizViewModel(
         state.value = QuizUiState.Loading
         viewModelScope.launch {
             try {
-                val pokemons = repo.randomPokemons()
+                val pokemons = repo.randomPokemons(readQuestionCount())
                 imageUrls.value = pokemons.map { it.imageUrl }
                 engine = QuizEngine(pokemons)
                 startQuestion()
@@ -165,6 +167,7 @@ class QuizViewModel(
                         totalTime = e.totalTime,
                         hintsUsed = e.results.count { it.hintUsed },
                         playedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
+                        bestStreak = e.results.bestStreak(),
                     )
                 )
                 rememberPseudo(pseudo)
@@ -177,6 +180,15 @@ class QuizViewModel(
             }
         }
     }
+
+    private suspend fun readQuestionCount(): Int =
+        try {
+            prefs.questionCount.first()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            QUESTIONS_PER_GAME
+        }
 
     private suspend fun readLastPseudo(): String =
         try {
@@ -196,6 +208,16 @@ class QuizViewModel(
         } catch (e: Exception) {
             return
         }
+    }
+
+    private fun List<QuestionResult>.bestStreak(): Int {
+        var best = 0
+        var current = 0
+        for (result in this) {
+            current = if (result.correct) current + 1 else 0
+            best = maxOf(best, current)
+        }
+        return best
     }
 
     companion object {

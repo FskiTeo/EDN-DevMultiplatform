@@ -11,4 +11,8 @@ class RoomScoreRepository(private val dao: ScoreDao) : ScoreRepository {
 
     override suspend fun save(score: Score): Long =
         dao.insert(score.toEntity())
+
+    override suspend fun clear() {
+        dao.clear()
+    }
 }

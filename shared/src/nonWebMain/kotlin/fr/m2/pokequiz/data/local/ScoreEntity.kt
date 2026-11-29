@@ -1,5 +1,6 @@
 package fr.m2.pokequiz.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -15,4 +16,5 @@ data class ScoreEntity(
     val totalTimeMs: Long,
     val hintsUsed: Int,
     val playedAtEpochMs: Long,
+    @ColumnInfo(defaultValue = "0") val bestStreak: Int = 0,
 )

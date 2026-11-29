@@ -9,6 +9,12 @@
     <string name="back">Back</string>
     <string name="loading">Loading…</string>
     <string name="retry">Retry</string>
+    <string name="home_question_count">%1$d questions</string>
+    <string name="leaderboard_streak">Streak of %1$d</string>
+    <string name="leaderboard_clear">Clear</string>
+    <string name="leaderboard_clear_title">Clear the leaderboard?</string>
+    <string name="leaderboard_clear_text">All scores saved on this device will be permanently deleted.</string>
+    <string name="cancel">Cancel</string>
     <string name="error_loading">Unable to load data.</string>
     <string name="error_save">Failed to save the score.</string>
     <string name="error_network">Unable to connect. Check your network.</string>

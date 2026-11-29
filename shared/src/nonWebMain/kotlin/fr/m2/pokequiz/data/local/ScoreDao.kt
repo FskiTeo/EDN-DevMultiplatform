@@ -15,4 +15,7 @@ interface ScoreDao {
 
     @Query("SELECT COUNT(*) FROM scores")
     suspend fun count(): Int
+
+    @Query("DELETE FROM scores")
+    suspend fun clear()
 }

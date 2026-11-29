@@ -57,4 +57,20 @@ class RoomScoreRepositoryTest {
 
         assertEquals(3, repo.leaderboard(limit = 3).first().size)
     }
+
+    @Test
+    fun bestStreakIsStored() = runBlocking {
+        repo.save(score("A", 10, 1).copy(bestStreak = 4))
+
+        assertEquals(4, repo.leaderboard().first().single().bestStreak)
+    }
+
+    @Test
+    fun clearEmptiesTheLeaderboardWithoutReusingIds() = runBlocking {
+        repo.save(score("A", 10, 1))
+        repo.clear()
+        assertEquals(emptyList(), repo.leaderboard().first())
+
+        assertEquals(2L, repo.save(score("B", 10, 1)))
+    }
 }

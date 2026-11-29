@@ -1,5 +1,6 @@
 package fr.m2.pokequiz.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -10,7 +11,8 @@ import kotlinx.coroutines.IO
 
 @Database(
     entities = [ScoreEntity::class, CachedPokemonEntity::class],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @ConstructedBy(PokeQuizDatabaseConstructor::class)
 abstract class PokeQuizDatabase : RoomDatabase() {

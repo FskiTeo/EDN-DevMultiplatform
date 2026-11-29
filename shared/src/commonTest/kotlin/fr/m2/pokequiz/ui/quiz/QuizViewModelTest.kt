@@ -143,6 +143,31 @@ class QuizViewModelTest {
     }
 
     @Test
+    fun questionCountComesFromPreferences() = runTest(dispatcher) {
+        prefs = InMemoryUserPrefsRepository(initialQuestionCount = 10)
+        val vm = startedViewModel()
+
+        assertEquals(10, vm.question().total)
+        vm.onSubmit()
+    }
+
+    @Test
+    fun bestStreakIsSavedWithTheScore() = runTest(dispatcher) {
+        val vm = startedViewModel()
+        val answers = listOf(true, true, false, true, true)
+        answers.forEach { correct ->
+            vm.onInputChange(if (correct) vm.question().pokemon.nameFr else "x")
+            vm.onSubmit()
+            vm.onNext()
+        }
+        vm.onPseudoChange("Sacha")
+        vm.onSavePseudo()
+        runCurrent()
+
+        assertEquals(2, scores.leaderboard().first().single().bestStreak)
+    }
+
+    @Test
     fun pseudoIsPrefilledWithTheLastSavedOne() = runTest(dispatcher) {
         prefs = InMemoryUserPrefsRepository(initialPseudo = "Ondine")
         val vm = startedViewModel()

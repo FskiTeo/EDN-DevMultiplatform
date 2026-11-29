@@ -17,9 +17,11 @@ data class Score(
     val totalTime: Duration,
     val hintsUsed: Int,
     val playedAtEpochMs: Long,
+    val bestStreak: Int = 0,
 )
 
 interface ScoreRepository {
     fun leaderboard(limit: Int = 20): Flow<List<Score>>
     suspend fun save(score: Score): Long
+    suspend fun clear()
 }
