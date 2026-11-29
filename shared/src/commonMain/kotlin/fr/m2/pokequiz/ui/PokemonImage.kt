@@ -2,6 +2,7 @@ package fr.m2.pokequiz.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -30,10 +31,12 @@ fun PokemonImage(url: String, grayscale: Boolean, modifier: Modifier = Modifier)
         contentDescription = if (grayscale) url else stringResource(
             Res.string.pokemon_artwork,
         ),
-        colorFilter = ColorFilter.colorMatrix(
-            ColorMatrix().apply { setToSaturation(saturation) },
-        ),
+        colorFilter = if (saturation < 1f) {
+            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+        } else {
+            null
+        },
         contentScale = ContentScale.Fit,
-        modifier = modifier,
+        modifier = modifier.clickable {},
     )
 }

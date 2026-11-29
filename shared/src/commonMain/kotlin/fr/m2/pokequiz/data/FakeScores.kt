@@ -13,17 +13,33 @@ object FakeScores {
 
         Score(
             id = 2,
-            pseudo = "Sdfdacha",
-            points = 50,
-            totalTime = 73.seconds,
+            pseudo = "Ondine",
+            points = 49,
+            totalTime = 64.seconds,
             hintsUsed = 1,
             playedAtEpochMs = 0L),
 
         Score(
             id = 3,
+            pseudo = "Pierre",
+            points = 49,
+            totalTime = 82.seconds,
+            hintsUsed = 1,
+            playedAtEpochMs = 0L),
+
+        Score(
+            id = 4,
             pseudo = "Hugo",
-            points = 60,
-            totalTime = 70.seconds,
+            points = 33,
+            totalTime = 95.seconds,
+            hintsUsed = 0,
+            playedAtEpochMs = 0L),
+
+        Score(
+            id = 5,
+            pseudo = "Flora",
+            points = 21,
+            totalTime = 120.seconds,
             hintsUsed = 1,
             playedAtEpochMs = 0L),
     )

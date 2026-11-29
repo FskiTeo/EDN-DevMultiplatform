@@ -34,4 +34,17 @@ class FakePokemonsTest {
             FakePokemons.all.filter { it.id in setOf(7, 25, 39) },
         )
     }
+
+    @Test
+    fun datasetContainsTenDistinctPokemon() {
+        assertEquals(
+            listOf(1, 4, 7, 25, 39, 52, 54, 133, 143, 150),
+            FakePokemons.all.map { it.id },
+        )
+    }
+
+    @Test
+    fun fakeScoresHaveDistinctIds() {
+        assertEquals(FakeScores.initial.size, FakeScores.initial.map { it.id }.toSet().size)
+    }
 }

@@ -14,14 +14,17 @@ object FakePokemons {
         pokemon(7, "Carapuce", "Squirtle", "water"),
         pokemon(25, "Pikachu", "Pikachu", "electric"),
         pokemon(39, "Rondoudou", "Jigglypuff", "normal", "fairy"),
+        pokemon(52, "Miaouss", "Meowth", "normal"),
+        pokemon(54, "Psykokwak", "Psyduck", "water"),
+        pokemon(133, "Évoli", "Eevee", "normal"),
+        pokemon(143, "Ronflex", "Snorlax", "normal"),
+        pokemon(150, "Mewtwo", "Mewtwo", "psychic"),
     )
     val pikachu: Pokemon get() = all.first { it.id == 25 }
     private fun pokemon(id: Int, nameFr: String, nameEn: String, vararg types: String) =
         Pokemon(id = id, nameFr = nameFr, nameEn = nameEn, imageUrl = artworkUrl(id), types = types.toList())
 }
 
-// TODO: Miaouss/Meowth 52 [normal], Psykokwak/Psyduck 54 [water],
-// Évoli/Eevee 133 [normal], Ronflex/Snorlax 143 [normal], Mewtwo 150 [psychic]
 class FakePokemonRepository(
     private val latency: Duration = 300.milliseconds,
 ) : PokemonRepository {
