@@ -1,5 +1,6 @@
 package fr.m2.pokequiz.ui.quiz
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.answer_label
+import fr.m2.pokequiz.resources.bonus_hint
 import fr.m2.pokequiz.resources.elapsed_label
 import fr.m2.pokequiz.resources.hint_button
 import fr.m2.pokequiz.resources.hint_label
@@ -42,6 +45,7 @@ import fr.m2.pokequiz.resources.submit
 import fr.m2.pokequiz.ui.PokemonImage
 import fr.m2.pokequiz.ui.formatDuration
 import fr.m2.pokequizz.domain.Pokemon
+import fr.m2.pokequizz.domain.ScoreCalculator
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -95,6 +99,22 @@ fun QuestionContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val bonusProgress by animateFloatAsState(
+                targetValue = bonusRemaining(elapsed),
+                label = "bonusProgress",
+            )
+            LinearProgressIndicator(
+                progress = { bonusProgress },
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.fillMaxWidth().testTag("quiz_bonus"),
+            )
+            if (elapsed < ScoreCalculator.FAST_THRESHOLD) {
+                Text(
+                    text = stringResource(Res.string.bonus_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
             PokemonImage(
                 url = pokemon.imageUrl,
                 grayscale = true,
@@ -146,3 +166,6 @@ fun QuestionContent(
         }
     }
 }
+
+internal fun bonusRemaining(elapsed: Duration): Float =
+    (1f - (elapsed / ScoreCalculator.FAST_THRESHOLD).toFloat()).coerceIn(0f, 1f)
