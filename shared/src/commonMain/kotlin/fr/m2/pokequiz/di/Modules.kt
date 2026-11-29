@@ -22,7 +22,7 @@ fun dataModule(enableLogging: Boolean) = module {
 val viewModelModule = module {
     viewModelOf(::PokedexViewModel)
     viewModel { params -> PokemonDetailViewModel(params.get(), get()) }
-    viewModel { QuizViewModel(get(), get()) }
+    viewModel { QuizViewModel(repo = get(), scores = get(), prefs = get()) }
     viewModel { params -> LeaderboardViewModel(get(), params.getOrNull()) }
 }
 

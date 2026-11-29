@@ -8,11 +8,13 @@ import fr.m2.pokequizz.domain.PokemonRepository
 import fr.m2.pokequizz.domain.QuizEngine
 import fr.m2.pokequizz.domain.Score
 import fr.m2.pokequizz.domain.ScoreRepository
+import fr.m2.pokequizz.domain.UserPrefsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ import kotlin.time.TimeSource
 class QuizViewModel(
     private val repo: PokemonRepository,
     private val scores: ScoreRepository,
+    private val prefs: UserPrefsRepository,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
 
@@ -39,8 +42,12 @@ class QuizViewModel(
     private var questionMark: TimeMark? = null
     private var chronoJob: Job? = null
     private var saving = false
+    private var lastPseudo = ""
 
-    init { restart() }
+    init {
+        viewModelScope.launch { lastPseudo = readLastPseudo() }
+        restart()
+    }
 
     fun restart() {
         chronoJob?.cancel()
@@ -119,7 +126,7 @@ class QuizViewModel(
             state.value = QuizUiState.EnterPseudo(
                 totalPoints = e.totalPoints,
                 totalTime = e.totalTime,
-                pseudo = "",
+                pseudo = lastPseudo,
                 error = null,
             )
         } else {
@@ -160,6 +167,7 @@ class QuizViewModel(
                         playedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
                     )
                 )
+                rememberPseudo(pseudo)
                 state.value = QuizUiState.Saved(id)
             } catch (ex: CancellationException) {
                 throw ex
@@ -167,6 +175,26 @@ class QuizViewModel(
                 saving = false
                 state.value = s.copy(error = PseudoError.SaveFailed)
             }
+        }
+    }
+
+    private suspend fun readLastPseudo(): String =
+        try {
+            prefs.lastPseudo.first().orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ""
+        }
+
+    private suspend fun rememberPseudo(pseudo: String) {
+        lastPseudo = pseudo
+        try {
+            prefs.setLastPseudo(pseudo)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
         }
     }
 

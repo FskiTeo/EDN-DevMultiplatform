@@ -2,6 +2,7 @@ package fr.m2.pokequiz.ui.quiz
 
 import fr.m2.pokequiz.data.FakePokemonRepository
 import fr.m2.pokequiz.data.InMemoryScoreRepository
+import fr.m2.pokequiz.data.InMemoryUserPrefsRepository
 import fr.m2.pokequizz.domain.QUESTIONS_PER_GAME
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,6 +30,7 @@ class QuizViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val timeSource = TestTimeSource()
     private val scores = InMemoryScoreRepository()
+    private var prefs = InMemoryUserPrefsRepository()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -37,7 +39,7 @@ class QuizViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.startedViewModel(): QuizViewModel {
-        val vm = QuizViewModel(FakePokemonRepository(latency = Duration.ZERO), scores, timeSource)
+        val vm = QuizViewModel(FakePokemonRepository(latency = Duration.ZERO), scores, prefs, timeSource)
         runCurrent()
         return vm
     }
@@ -137,6 +139,30 @@ class QuizViewModelTest {
         assertEquals(saved.scoreId, leaderboard.single().id)
         assertEquals("Sacha", leaderboard.single().pseudo)
         assertEquals(QUESTIONS_PER_GAME * 11, leaderboard.single().points)
+        assertEquals("Sacha", prefs.lastPseudo.first())
+    }
+
+    @Test
+    fun pseudoIsPrefilledWithTheLastSavedOne() = runTest(dispatcher) {
+        prefs = InMemoryUserPrefsRepository(initialPseudo = "Ondine")
+        val vm = startedViewModel()
+        repeat(QUESTIONS_PER_GAME) {
+            vm.onSubmit()
+            vm.onNext()
+        }
+
+        assertEquals("Ondine", assertIs<QuizUiState.EnterPseudo>(vm.state.value).pseudo)
+    }
+
+    @Test
+    fun pseudoIsEmptyWithoutSavedPreference() = runTest(dispatcher) {
+        val vm = startedViewModel()
+        repeat(QUESTIONS_PER_GAME) {
+            vm.onSubmit()
+            vm.onNext()
+        }
+
+        assertEquals("", assertIs<QuizUiState.EnterPseudo>(vm.state.value).pseudo)
     }
 
     @Test
