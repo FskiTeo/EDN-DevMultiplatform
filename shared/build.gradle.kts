@@ -27,12 +27,9 @@ kotlin {
         common {
             group("nonWeb") {
                 withCompilations {
-                    it.platformType in setOf(
-                        KotlinPlatformType.jvm,
-                        KotlinPlatformType.androidJvm,
-                        KotlinPlatformType.native,
-                    )
+                    it.platformType == KotlinPlatformType.jvm || it.platformType == KotlinPlatformType.androidJvm
                 }
+                group("native")
             }
         }
     }
