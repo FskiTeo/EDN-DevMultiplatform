@@ -13,6 +13,7 @@ import fr.m2.pokequiz.resources.pseudo_error_blank
 import fr.m2.pokequiz.resources.pseudo_error_length
 import fr.m2.pokequiz.ui.CenteredLoader
 import fr.m2.pokequiz.ui.ErrorContent
+import fr.m2.pokequiz.ui.message
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -64,7 +65,7 @@ fun QuizScreen(
             LaunchedEffect(s.scoreId) { onFinished(s.scoreId) }
         }
 
-        is QuizUiState.Error -> ErrorContent(onRetry = viewModel::restart)
+        is QuizUiState.Error -> ErrorContent(onRetry = viewModel::restart, message = s.error.message())
     }
 }
 

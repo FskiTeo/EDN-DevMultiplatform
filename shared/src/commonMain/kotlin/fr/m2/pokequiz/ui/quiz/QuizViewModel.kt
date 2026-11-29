@@ -2,6 +2,7 @@ package fr.m2.pokequiz.ui.quiz
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.m2.pokequiz.ui.toUiError
 import fr.m2.pokequizz.domain.AnswerChecker
 import fr.m2.pokequizz.domain.PokemonRepository
 import fr.m2.pokequizz.domain.QuizEngine
@@ -54,7 +55,7 @@ class QuizViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                state.value = QuizUiState.Error(e.message.orEmpty())
+                state.value = QuizUiState.Error(e.toUiError())
             }
         }
     }

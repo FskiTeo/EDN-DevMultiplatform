@@ -11,6 +11,10 @@
     <string name="retry">Réessayer</string>
     <string name="error_loading">Impossible de charger les données.</string>
     <string name="error_save">Échec de l’enregistrement du score.</string>
+    <string name="error_network">Connexion impossible. Vérifiez votre réseau.</string>
+    <string name="error_not_found">Ressource introuvable.</string>
+    <string name="error_server">Le serveur ne répond pas correctement. Réessayez plus tard.</string>
+    <string name="error_invalid_data">Réponse du serveur illisible.</string>
     <string name="pokedex_search">Rechercher</string>
     <string name="detail_placeholder">Choisis un Pokémon</string>
     <string name="bonus_hint">Bonus +1 si tu réponds maintenant</string>

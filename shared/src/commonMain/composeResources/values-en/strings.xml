@@ -11,6 +11,10 @@
     <string name="retry">Retry</string>
     <string name="error_loading">Unable to load data.</string>
     <string name="error_save">Failed to save the score.</string>
+    <string name="error_network">Unable to connect. Check your network.</string>
+    <string name="error_not_found">Resource not found.</string>
+    <string name="error_server">The server is not responding properly. Try again later.</string>
+    <string name="error_invalid_data">Unreadable server response.</string>
     <string name="pokedex_search">Search</string>
     <string name="detail_placeholder">Pick a Pokémon</string>
     <string name="bonus_hint">+1 bonus if you answer now</string>

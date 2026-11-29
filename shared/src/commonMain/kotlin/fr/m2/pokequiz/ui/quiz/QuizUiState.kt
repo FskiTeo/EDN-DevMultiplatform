@@ -1,5 +1,6 @@
 package fr.m2.pokequiz.ui.quiz
 
+import fr.m2.pokequiz.ui.UiError
 import fr.m2.pokequizz.domain.Pokemon
 import fr.m2.pokequizz.domain.QuestionResult
 import kotlin.time.Duration
@@ -36,5 +37,5 @@ sealed interface QuizUiState {
 
     data class Saved(val scoreId: Long) : QuizUiState
 
-    data class Error(val message: String) : QuizUiState
+    data class Error(val error: UiError) : QuizUiState
 }

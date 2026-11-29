@@ -2,6 +2,8 @@ package fr.m2.pokequiz.ui.pokedex
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.m2.pokequiz.ui.UiError
+import fr.m2.pokequiz.ui.toUiError
 import fr.m2.pokequizz.domain.AnswerChecker
 import fr.m2.pokequizz.domain.PokemonRepository
 import fr.m2.pokequizz.domain.PokemonSummary
@@ -15,7 +17,7 @@ import kotlinx.coroutines.launch
 data class PokedexUiState(
     val items: List<PokemonSummary> = emptyList(),
     val isLoading: Boolean = true,
-    val error: String? = null,
+    val error: UiError? = null,
     val endReached: Boolean = false,
     val query: String = "",
 ) {
@@ -50,7 +52,7 @@ class PokedexViewModel(private val repo: PokemonRepository) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                state.update { it.copy(isLoading = false, error = e.message.orEmpty()) }
+                state.update { it.copy(isLoading = false, error = e.toUiError()) }
             }
         }
     }

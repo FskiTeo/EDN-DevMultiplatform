@@ -32,11 +32,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.m2.pokequiz.resources.Res
-import fr.m2.pokequiz.resources.error_loading
 import fr.m2.pokequiz.resources.pokedex_count
 import fr.m2.pokequiz.resources.pokemon_number
 import fr.m2.pokequiz.resources.retry
 import fr.m2.pokequiz.ui.PokemonImage
+import fr.m2.pokequiz.ui.UiError
+import fr.m2.pokequiz.ui.message
 import fr.m2.pokequizz.domain.PokemonSummary
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -49,7 +50,7 @@ private const val LOAD_MORE_THRESHOLD = 10
 fun PokedexScreen(
     items: List<PokemonSummary>,
     isLoadingMore: Boolean,
-    error: String?,
+    error: UiError?,
     endReached: Boolean,
     onLoadMore: () -> Unit,
     onClick: (Int) -> Unit,
@@ -96,11 +97,11 @@ fun PokedexScreen(
 }
 
 @Composable
-private fun PagingFooter(isLoading: Boolean, error: String?, onRetry: () -> Unit) {
+private fun PagingFooter(isLoading: Boolean, error: UiError?, onRetry: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
         if (error != null && !isLoading) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(Res.string.error_loading), color = MaterialTheme.colorScheme.error)
+                Text(error.message(), color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = onRetry, modifier = Modifier.testTag("pokedex_retry")) {
                     Text(stringResource(Res.string.retry))
                 }

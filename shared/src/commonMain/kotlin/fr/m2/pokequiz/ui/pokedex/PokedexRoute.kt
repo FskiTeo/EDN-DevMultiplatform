@@ -15,6 +15,7 @@ import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.pokedex_search
 import fr.m2.pokequiz.ui.CenteredLoader
 import fr.m2.pokequiz.ui.ErrorContent
+import fr.m2.pokequiz.ui.message
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -22,7 +23,10 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when {
         state.items.isEmpty() && state.isLoading -> CenteredLoader()
-        state.items.isEmpty() && state.error != null -> ErrorContent(onRetry = viewModel::loadNextPage)
+        state.items.isEmpty() && state.error != null -> ErrorContent(
+            onRetry = viewModel::loadNextPage,
+            message = state.error?.message().orEmpty(),
+        )
         else -> Column {
             OutlinedTextField(
                 value = state.query,

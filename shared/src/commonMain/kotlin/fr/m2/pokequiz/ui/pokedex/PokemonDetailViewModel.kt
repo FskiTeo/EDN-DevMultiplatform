@@ -2,6 +2,8 @@ package fr.m2.pokequiz.ui.pokedex
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.m2.pokequiz.ui.UiError
+import fr.m2.pokequiz.ui.toUiError
 import fr.m2.pokequizz.domain.Pokemon
 import fr.m2.pokequizz.domain.PokemonRepository
 import kotlinx.coroutines.CancellationException
@@ -12,7 +14,7 @@ import kotlinx.coroutines.launch
 sealed interface PokemonDetailUiState {
     data object Loading : PokemonDetailUiState
     data class Success(val pokemon: Pokemon) : PokemonDetailUiState
-    data class Error(val message: String) : PokemonDetailUiState
+    data class Error(val error: UiError) : PokemonDetailUiState
 }
 
 class PokemonDetailViewModel(
@@ -32,7 +34,7 @@ class PokemonDetailViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                PokemonDetailUiState.Error(e.message.orEmpty())
+                PokemonDetailUiState.Error(e.toUiError())
             }
         }
     }
