@@ -7,6 +7,8 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.verify
 import kotlin.test.Test
+import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 class KoinModulesTest {
@@ -19,6 +21,8 @@ class KoinModulesTest {
                 HttpClientConfig::class,
                 RoomDatabase.Builder::class,
                 TimeSource::class,
+                Clock::class,
+                Duration::class,
                 Int::class,
                 Long::class,
             ),

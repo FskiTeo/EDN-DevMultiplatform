@@ -1,5 +1,7 @@
 package fr.m2.pokequiz.data.local
 
+import fr.m2.pokequiz.data.artworkUrl
+import fr.m2.pokequizz.domain.Pokemon
 import fr.m2.pokequizz.domain.Score
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -20,3 +22,22 @@ fun Score.toEntity(): ScoreEntity = ScoreEntity(
     hintsUsed = hintsUsed,
     playedAtEpochMs = playedAtEpochMs,
 )
+
+fun CachedPokemonEntity.toDomain(): Pokemon = Pokemon(
+    id = id,
+    nameFr = nameFr,
+    nameEn = nameEn,
+    imageUrl = artworkUrl(id),
+    types = if (typesCsv.isEmpty()) emptyList() else typesCsv.split(TYPES_SEPARATOR),
+)
+
+fun Pokemon.toCacheEntity(nowEpochMs: Long): CachedPokemonEntity = CachedPokemonEntity(
+    id = id,
+    nameFr = nameFr,
+    nameEn = nameEn,
+    imageUrl = imageUrl,
+    typesCsv = types.joinToString(TYPES_SEPARATOR),
+    cachedAtEpochMs = nowEpochMs,
+)
+
+private const val TYPES_SEPARATOR = ","

@@ -7,7 +7,6 @@ import fr.m2.pokequiz.ui.leaderboard.LeaderboardViewModel
 import fr.m2.pokequiz.ui.pokedex.PokedexViewModel
 import fr.m2.pokequiz.ui.pokedex.PokemonDetailViewModel
 import fr.m2.pokequiz.ui.quiz.QuizViewModel
-import fr.m2.pokequizz.domain.PokemonRepository
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -16,7 +15,7 @@ import org.koin.dsl.module
 fun dataModule(enableLogging: Boolean) = module {
     single { createHttpClient(get(), enableLogging = enableLogging) }
     singleOf(::PokeApiClient)
-    single<PokemonRepository> { RemotePokemonRepository(get()) }
+    single { RemotePokemonRepository(get()) }
 }
 
 val viewModelModule = module {
