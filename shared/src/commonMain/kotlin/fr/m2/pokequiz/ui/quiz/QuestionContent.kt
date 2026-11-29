@@ -59,6 +59,7 @@ fun QuestionContent(
     onHint: () -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
+    silhouette: Boolean = false,
 ) {
     val canSubmit = input.isNotBlank()
     Column(
@@ -98,6 +99,7 @@ fun QuestionContent(
                 url = pokemon.imageUrl,
                 grayscale = true,
                 modifier = Modifier.size(240.dp).testTag("quiz_image"),
+                silhouette = silhouette,
             )
             Text(
                 text = stringResource(Res.string.question_prompt),

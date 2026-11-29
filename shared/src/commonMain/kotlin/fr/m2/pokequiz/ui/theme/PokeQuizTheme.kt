@@ -11,7 +11,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import fr.m2.pokequiz.resources.Res
+import fr.m2.pokequiz.resources.press_start_2p
+import org.jetbrains.compose.resources.Font
 
 private val PokedexRed = Color(0xFFDC0A2D)
 
@@ -97,13 +101,24 @@ fun onTypeColor(type: String): Color =
     if (typeColor(type).luminance() > 0.9f) Color.Black else Color.White
 
 @Composable
+private fun pokeQuizTypography(): Typography {
+    val pixel = FontFamily(Font(Res.font.press_start_2p))
+    val base = Typography()
+    return base.copy(
+        displayMedium = base.displayMedium.copy(fontFamily = pixel),
+        headlineMedium = base.headlineMedium.copy(fontFamily = pixel),
+        headlineSmall = base.headlineSmall.copy(fontFamily = pixel),
+    )
+}
+
+@Composable
 fun PokeQuizTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
         colorScheme = pokeQuizColorScheme(darkTheme),
-        typography = Typography(),
+        typography = pokeQuizTypography(),
         shapes = Shapes(medium = RoundedCornerShape(16.dp)),
         content = content,
     )

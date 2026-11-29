@@ -3,19 +3,26 @@ package fr.m2.pokequiz.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -25,6 +32,7 @@ import fr.m2.pokequiz.resources.app_name
 import fr.m2.pokequiz.resources.home_leaderboard
 import fr.m2.pokequiz.resources.home_pokedex
 import fr.m2.pokequiz.resources.home_quiz
+import fr.m2.pokequiz.resources.home_silhouette
 import fr.m2.pokequiz.resources.home_subtitle
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,6 +42,8 @@ fun HomeScreen(
     onQuiz: () -> Unit,
     onLeaderboard: () -> Unit,
     modifier: Modifier = Modifier,
+    silhouette: Boolean = false,
+    onSilhouetteChange: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
@@ -53,6 +63,22 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         Button(onClick = onQuiz, modifier = Modifier.widthIn(min = 240.dp).testTag("home_quiz")) {
             Text(stringResource(Res.string.home_quiz))
+        }
+        Row(
+            modifier = Modifier
+                .widthIn(min = 240.dp)
+                .testTag("home_silhouette"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                Switch(
+                    checked = silhouette,
+                    onCheckedChange = onSilhouetteChange,
+                    modifier = Modifier.requiredSize(width = 26.dp, height = 16.dp),
+                )
+            }
+            Text(stringResource(Res.string.home_silhouette))
         }
         FilledTonalButton(onClick = onPokedex, modifier = Modifier.widthIn(min = 240.dp)) {
             Text(stringResource(Res.string.home_pokedex))

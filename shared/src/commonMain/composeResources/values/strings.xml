@@ -5,6 +5,7 @@
     <string name="home_quiz">Jouer au quiz</string>
     <string name="home_pokedex">Pokédex</string>
     <string name="home_leaderboard">Classement</string>
+    <string name="home_silhouette">Mode expert : silhouette</string>
     <string name="back">&lt;</string>
     <string name="loading">Chargement…</string>
     <string name="pokedex_title">Pokédex</string>
@@ -52,5 +53,9 @@
     <plurals name="points_gained">
         <item quantity="one">+%1$d point</item>
         <item quantity="other">+%1$d points</item>
+    </plurals>
+    <plurals name="pokedex_count">
+        <item quantity="one">%1$d Pokémon</item>
+        <item quantity="other">%1$d Pokémon</item>
     </plurals>
 </resources>
