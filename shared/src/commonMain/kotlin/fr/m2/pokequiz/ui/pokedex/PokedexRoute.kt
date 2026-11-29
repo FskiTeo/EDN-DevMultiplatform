@@ -21,6 +21,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val visibleItems by viewModel.visibleItems.collectAsStateWithLifecycle()
     when {
         state.items.isEmpty() && state.isLoading -> CenteredLoader()
         state.items.isEmpty() && state.error != null -> ErrorContent(
@@ -29,7 +31,7 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
         )
         else -> Column {
             OutlinedTextField(
-                value = state.query,
+                value = query,
                 onValueChange = viewModel::onQueryChange,
                 label = { Text(stringResource(Res.string.pokedex_search)) },
                 singleLine = true,
@@ -38,9 +40,9 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("pokedex_search"),
             )
-            val searching = state.query.isNotBlank()
+            val searching = query.isNotBlank()
             PokedexScreen(
-                items = state.visibleItems,
+                items = visibleItems,
                 isLoadingMore = state.isLoading,
                 error = state.error,
                 endReached = state.endReached || searching,

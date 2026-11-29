@@ -4,7 +4,9 @@ import fr.m2.pokequiz.data.FakePokemonRepository
 import fr.m2.pokequiz.data.FakePokemons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -41,25 +43,35 @@ class PokedexViewModelsTest {
     }
 
     @Test
-    fun searchFiltersIgnoringCaseAndAccents() = runTest(dispatcher) {
+    fun searchFiltersIgnoringCaseAndAccentsAfterDebounce() = runTest(dispatcher) {
         val vm = PokedexViewModel(repository)
+        backgroundScope.launch { vm.visibleItems.collect {} }
         runCurrent()
 
         vm.onQueryChange("  PIKâ ")
+        advanceTimeBy(100)
+        runCurrent()
+        assertEquals(FakePokemons.all.size, vm.visibleItems.value.size)
 
-        assertEquals(listOf(25), vm.state.value.visibleItems.map { it.id })
+        advanceTimeBy(300)
+        runCurrent()
+        assertEquals(listOf(25), vm.visibleItems.value.map { it.id })
         assertEquals(FakePokemons.all.size, vm.state.value.items.size)
     }
 
     @Test
-    fun emptySearchShowsEverything() = runTest(dispatcher) {
+    fun clearingTheSearchShowsEverythingImmediately() = runTest(dispatcher) {
         val vm = PokedexViewModel(repository)
+        backgroundScope.launch { vm.visibleItems.collect {} }
         runCurrent()
 
         vm.onQueryChange("eev")
+        advanceTimeBy(400)
+        runCurrent()
         vm.onQueryChange("")
+        runCurrent()
 
-        assertEquals(FakePokemons.all.size, vm.state.value.visibleItems.size)
+        assertEquals(FakePokemons.all.size, vm.visibleItems.value.size)
     }
 
     @Test

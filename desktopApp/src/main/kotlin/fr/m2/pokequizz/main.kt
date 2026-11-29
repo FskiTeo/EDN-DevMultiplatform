@@ -5,7 +5,7 @@ import androidx.compose.ui.window.application
 import fr.m2.pokequiz.di.initKoin
 
 fun main() {
-    initKoin()
+    initKoin(isDebug = System.getProperty("pokequiz.debug") == "true")
     application {
         Window(
             onCloseRequest = ::exitApplication,

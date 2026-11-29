@@ -15,8 +15,8 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val dataModule = module {
-    single { createHttpClient(get()) }
+fun dataModule(enableLogging: Boolean) = module {
+    single { createHttpClient(get(), enableLogging = enableLogging) }
     singleOf(::PokeApiClient)
     single<PokemonRepository> { RemotePokemonRepository(get()) }
     single<ScoreRepository> { InMemoryScoreRepository() }
@@ -29,4 +29,4 @@ val viewModelModule = module {
     viewModel { params -> LeaderboardViewModel(get(), params.getOrNull()) }
 }
 
-val appModules = listOf(platformModule, dataModule, viewModelModule)
+fun appModules(isDebug: Boolean = false) = listOf(platformModule, dataModule(isDebug), viewModelModule)

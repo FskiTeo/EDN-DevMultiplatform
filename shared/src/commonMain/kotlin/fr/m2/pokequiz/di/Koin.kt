@@ -4,8 +4,8 @@ import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
-fun initKoin(appDeclaration: KoinAppDeclaration = {}): KoinApplication =
+fun initKoin(isDebug: Boolean = false, appDeclaration: KoinAppDeclaration = {}): KoinApplication =
     startKoin {
         appDeclaration()
-        modules(appModules)
+        modules(appModules(isDebug))
     }
