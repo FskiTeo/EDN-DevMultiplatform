@@ -6,6 +6,7 @@ import fr.m2.pokequizz.domain.AnswerChecker
 import fr.m2.pokequizz.domain.PokemonRepository
 import fr.m2.pokequizz.domain.PokemonSummary
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -15,6 +16,7 @@ data class PokedexUiState(
     val items: List<PokemonSummary> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null,
+    val endReached: Boolean = false,
     val query: String = "",
 ) {
     val visibleItems: List<PokemonSummary>
@@ -28,14 +30,23 @@ class PokedexViewModel(private val repo: PokemonRepository) : ViewModel() {
     val state: StateFlow<PokedexUiState>
         field = MutableStateFlow(PokedexUiState())
 
-    init { load() }
+    private var loadJob: Job? = null
 
-    fun load() {
-        viewModelScope.launch {
+    init { loadNextPage() }
+
+    fun loadNextPage() {
+        if (loadJob?.isActive == true || state.value.endReached) return
+        loadJob = viewModelScope.launch {
             state.update { it.copy(isLoading = true, error = null) }
             try {
-                val items = repo.page(offset = 0, limit = PAGE_SIZE)
-                state.update { it.copy(items = items, isLoading = false) }
+                val page = repo.page(offset = state.value.items.size, limit = PAGE_SIZE)
+                state.update {
+                    it.copy(
+                        items = (it.items + page).distinctBy { p -> p.id },
+                        isLoading = false,
+                        endReached = page.size < PAGE_SIZE,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -22,7 +22,7 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when {
         state.items.isEmpty() && state.isLoading -> CenteredLoader()
-        state.items.isEmpty() && state.error != null -> ErrorContent(onRetry = viewModel::load)
+        state.items.isEmpty() && state.error != null -> ErrorContent(onRetry = viewModel::loadNextPage)
         else -> Column {
             OutlinedTextField(
                 value = state.query,
@@ -34,7 +34,15 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("pokedex_search"),
             )
-            PokedexScreen(items = state.visibleItems, onClick = onClick)
+            val searching = state.query.isNotBlank()
+            PokedexScreen(
+                items = state.visibleItems,
+                isLoadingMore = state.isLoading,
+                error = state.error,
+                endReached = state.endReached || searching,
+                onLoadMore = if (searching) ({}) else viewModel::loadNextPage,
+                onClick = onClick,
+            )
         }
     }
 }

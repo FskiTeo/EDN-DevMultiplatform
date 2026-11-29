@@ -70,7 +70,14 @@ private fun HomeDarkPreview() = HomePreview(darkTheme = true)
 
 @Composable
 private fun PokedexPreview(darkTheme: Boolean) = PreviewFrame(darkTheme) {
-    PokedexScreen(items = previewSummaries, onClick = {})
+    PokedexScreen(
+        items = previewSummaries,
+        isLoadingMore = true,
+        error = null,
+        endReached = false,
+        onLoadMore = {},
+        onClick = {},
+    )
 }
 
 @Preview
