@@ -13,11 +13,11 @@
     <string name="leaderboard_title">Leaderboard</string>
     <string name="pokemon_number">No. %1$d</string>
     <string name="detail_types">Types</string>
-    <string name="mystery_pokemon">Mystery Pokémon</string>
-    <string name="pokemon_artwork">Official Pokémon artwork</string>
+    <string name="mystery_pokemon">Pokémon mystère</string>
+    <string name="pokemon_artwork">Illustration officielle du Pokémon</string>
     <string name="question_progress">Question %1$d / %2$d</string>
-    <string name="question_prompt">Which Pokémon is this?</string>
-    <string name="answer_label">French name</string>
+    <string name="question_prompt">Who’s that Pokémon?</string>
+    <string name="answer_label">Nom français</string>
     <string name="hint_button">Hint</string>
     <string name="hint_label">Hint: %1$s</string>
     <string name="submit">Submit</string>
