@@ -1,10 +1,21 @@
 package fr.m2.pokequiz.ui.pokedex
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.m2.pokequiz.resources.Res
+import fr.m2.pokequiz.resources.pokedex_search
 import fr.m2.pokequiz.ui.CenteredLoader
 import fr.m2.pokequiz.ui.ErrorContent
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
@@ -12,6 +23,18 @@ fun PokedexRoute(viewModel: PokedexViewModel, onClick: (Int) -> Unit) {
     when {
         state.items.isEmpty() && state.isLoading -> CenteredLoader()
         state.items.isEmpty() && state.error != null -> ErrorContent(onRetry = viewModel::load)
-        else -> PokedexScreen(items = state.items, onClick = onClick)
+        else -> Column {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                label = { Text(stringResource(Res.string.pokedex_search)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("pokedex_search"),
+            )
+            PokedexScreen(items = state.visibleItems, onClick = onClick)
+        }
     }
 }

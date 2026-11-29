@@ -81,6 +81,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.lifecycle.viewmodelNavigation3)
             implementation(libs.navigation3.ui)
+            implementation(libs.material3.adaptive.navigation3)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {

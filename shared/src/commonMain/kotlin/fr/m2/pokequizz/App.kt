@@ -1,24 +1,32 @@
 package fr.m2.pokequizz
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -26,8 +34,13 @@ import androidx.navigation3.ui.NavDisplay
 import fr.m2.pokequiz.data.FakePokemonRepository
 import fr.m2.pokequiz.data.InMemoryScoreRepository
 import fr.m2.pokequiz.resources.Res
+import fr.m2.pokequiz.resources.abandon_confirm
+import fr.m2.pokequiz.resources.abandon_dismiss
+import fr.m2.pokequiz.resources.abandon_text
+import fr.m2.pokequiz.resources.abandon_title
 import fr.m2.pokequiz.resources.app_name
 import fr.m2.pokequiz.resources.back
+import fr.m2.pokequiz.resources.detail_placeholder
 import fr.m2.pokequiz.resources.detail_title
 import fr.m2.pokequiz.resources.leaderboard_title
 import fr.m2.pokequiz.resources.pokedex_title
@@ -59,14 +72,23 @@ private val Route.title: StringResource
         is Route.Leaderboard -> Res.string.leaderboard_title
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun App() {
     val pokemonRepository = remember { FakePokemonRepository() }
     PokeQuizTheme {
         val backStack = rememberNavBackStack(navConfig, Route.Home)
         var silhouette by rememberSaveable { mutableStateOf(false) }
+        var showAbandonDialog by rememberSaveable { mutableStateOf(false) }
         val current = backStack.lastOrNull() as? Route ?: Route.Home
+        val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+        val goBack: () -> Unit = {
+            if (backStack.lastOrNull() == Route.Quiz) {
+                showAbandonDialog = true
+            } else {
+                backStack.removeLastOrNull()
+            }
+        }
 
         Scaffold(
             topBar = {
@@ -76,7 +98,7 @@ fun App() {
                         if (backStack.size > 1) {
                             Text(
                                 text = "←",
-                                modifier = Modifier.size(20.dp).clickable { backStack.removeLastOrNull() },
+                                modifier = Modifier.size(20.dp).clickable { goBack() },
                             )
                         }
                     },
@@ -86,7 +108,8 @@ fun App() {
             NavDisplay(
                 backStack = backStack,
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
-                onBack = { backStack.removeLastOrNull() },
+                onBack = { goBack() },
+                sceneStrategies = listOf(listDetailStrategy),
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
@@ -101,11 +124,18 @@ fun App() {
                             onSilhouetteChange = { silhouette = it },
                         )
                     }
-                    entry<Route.Pokedex> {
+                    entry<Route.Pokedex>(
+                        metadata = ListDetailSceneStrategy.listPane(
+                            detailPlaceholder = { DetailPlaceholder() },
+                        ),
+                    ) {
                         val vm = viewModel { PokedexViewModel(pokemonRepository) }
-                        PokedexRoute(vm, onClick = { id -> backStack.add(Route.PokemonDetail(id)) })
+                        PokedexRoute(vm, onClick = { id ->
+                            if (backStack.lastOrNull() is Route.PokemonDetail) backStack.removeLastOrNull()
+                            backStack.add(Route.PokemonDetail(id))
+                        })
                     }
-                    entry<Route.PokemonDetail> { key ->
+                    entry<Route.PokemonDetail>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                         val vm = viewModel { PokemonDetailViewModel(key.id, pokemonRepository) }
                         PokemonDetailRoute(vm, onBack = { backStack.removeLastOrNull() })
                     }
@@ -127,5 +157,31 @@ fun App() {
                 },
             )
         }
+
+        if (showAbandonDialog) {
+            AlertDialog(
+                onDismissRequest = { showAbandonDialog = false },
+                title = { Text(stringResource(Res.string.abandon_title)) },
+                text = { Text(stringResource(Res.string.abandon_text)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showAbandonDialog = false
+                        backStack.removeLastOrNull()
+                    }) { Text(stringResource(Res.string.abandon_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAbandonDialog = false }) {
+                        Text(stringResource(Res.string.abandon_dismiss))
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DetailPlaceholder() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(stringResource(Res.string.detail_placeholder), style = MaterialTheme.typography.titleMedium)
     }
 }

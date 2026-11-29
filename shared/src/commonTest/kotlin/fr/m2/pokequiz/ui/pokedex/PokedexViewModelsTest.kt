@@ -41,6 +41,28 @@ class PokedexViewModelsTest {
     }
 
     @Test
+    fun searchFiltersIgnoringCaseAndAccents() = runTest(dispatcher) {
+        val vm = PokedexViewModel(repository)
+        runCurrent()
+
+        vm.onQueryChange("  PIKâ ")
+
+        assertEquals(listOf(25), vm.state.value.visibleItems.map { it.id })
+        assertEquals(FakePokemons.all.size, vm.state.value.items.size)
+    }
+
+    @Test
+    fun emptySearchShowsEverything() = runTest(dispatcher) {
+        val vm = PokedexViewModel(repository)
+        runCurrent()
+
+        vm.onQueryChange("eev")
+        vm.onQueryChange("")
+
+        assertEquals(FakePokemons.all.size, vm.state.value.visibleItems.size)
+    }
+
+    @Test
     fun detailLoadsTheRequestedPokemon() = runTest(dispatcher) {
         val vm = PokemonDetailViewModel(25, repository)
         runCurrent()

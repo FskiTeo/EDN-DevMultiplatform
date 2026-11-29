@@ -11,6 +11,13 @@
     <string name="retry">Réessayer</string>
     <string name="error_loading">Impossible de charger les données.</string>
     <string name="error_save">Échec de l’enregistrement du score.</string>
+    <string name="pokedex_search">Rechercher</string>
+    <string name="detail_placeholder">Choisis un Pokémon</string>
+    <string name="bonus_hint">Bonus +1 si tu réponds maintenant</string>
+    <string name="abandon_title">Abandonner la partie ?</string>
+    <string name="abandon_text">Ta progression sera perdue.</string>
+    <string name="abandon_confirm">Abandonner</string>
+    <string name="abandon_dismiss">Continuer</string>
     <string name="pokedex_title">Pokédex</string>
     <string name="detail_title">Fiche Pokémon</string>
     <string name="quiz_title">Quiz</string>
